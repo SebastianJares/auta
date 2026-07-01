@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Služební auta — Interní školení</title>
+<style>
+  :root{
+    --navy:#1B2A41;
+    --navy-dark:#121e2f;
+    --steel:#4E7396;
+    --steel-light:#E7EEF4;
+    --accent:#E4572E;
+    --accent-light:#FBE6DD;
+    --green:#2E7D5B;
+    --green-light:#E4F2EB;
+    --red:#C0392B;
+    --red-light:#FBE7E5;
+    --bg:#F3F5F8;
+    --white:#FFFFFF;
+    --text:#1B2A41;
+    --muted:#5B6B7A;
+    --border:#E2E8EF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:var(--text);
+    background:var(--bg);
+    line-height:1.55;
+  }
+  h1,h2,h3,h4{font-family:Georgia,"Cambria","Times New Roman",serif; margin:0 0 .4em 0;}
+  a{color:var(--steel);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+  }
+
+  /* ---------- Scroll progress ---------- */
+  #scrollProgress{
+    position:fixed; top:0; left:0; height:3px; width:0%; z-index:9999;
+    background:linear-gradient(90deg, var(--accent), #ff8a5c);
+    transition:width .12s ease-out;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 60%, #0d1725 100%);
+    color:#fff;
+    padding:54px 24px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-bg{position:absolute; inset:0; z-index:0; overflow:hidden;}
+  .blob{position:absolute; border-radius:50%; filter:blur(2px); animation:float 16s ease-in-out infinite;}
+  .blob1{width:360px; height:360px; top:-140px; right:-70px; background:rgba(255,255,255,0.05); animation-duration:18s;}
+  .blob2{width:260px; height:260px; bottom:-90px; right:200px; background:rgba(228,87,46,0.16); animation-duration:22s; animation-delay:-4s;}
+  .blob3{width:190px; height:190px; top:40px; left:-70px; background:rgba(159,192,221,0.13); animation-duration:20s; animation-delay:-9s;}
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(18px,-14px) scale(1.06);}
+  }
+  .grid-overlay{
+    position:absolute; inset:0;
+    background-image:radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+    background-size:24px 24px;
+    -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.55), transparent 75%);
+            mask-image:linear-gradient(to bottom, rgba(0,0,0,.55), transparent 75%);
+  }
+  .hero-inner{max-width:1000px; margin:0 auto; position:relative; z-index:1;}
+  .hero-inner > *{opacity:0; transform:translateY(14px); animation:heroIn .7s ease forwards;}
+  .hero-inner > *:nth-child(1){animation-delay:.05s;}
+  .hero-inner > *:nth-child(2){animation-delay:.15s;}
+  .hero-inner > *:nth-child(3){animation-delay:.25s;}
+  .hero-inner > *:nth-child(4){animation-delay:.35s;}
+  .hero-inner > *:nth-child(5){animation-delay:.45s;}
+  @keyframes heroIn{ to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    text-transform:uppercase; letter-spacing:3px; font-size:13px; font-weight:600;
+    color:#9FC0DD; margin-bottom:10px;
+  }
+  .hero-title{font-size:44px; margin-bottom:10px;}
+  .hero p.lead{font-size:17px; color:#CADCEE; max-width:640px; margin:0 0 26px 0;}
+  .hero-actions{display:flex; gap:12px; flex-wrap:wrap;}
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:10px; font-weight:600; font-size:15px;
+    text-decoration:none; cursor:pointer; border:none; position:relative; overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px);}
+  .btn::after{
+    content:""; position:absolute; top:0; left:-60%; width:35%; height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,.35), transparent);
+    transform:skewX(-20deg);
+  }
+  .btn:hover::after{animation:shine .75s ease;}
+  @keyframes shine{ from{left:-60%;} to{left:130%;} }
+  .btn-accent{background:var(--accent); color:#fff; box-shadow:0 6px 18px rgba(228,87,46,.35);}
+  .btn-ghost{background:rgba(255,255,255,0.08); color:#fff; border:1px solid rgba(255,255,255,0.25);}
+
+  .hero-stats{display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;}
+  .stat-chip{
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.16);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    border-radius:14px; padding:11px 20px; min-width:118px; text-align:center;
+  }
+  .stat-chip-num{font-family:Georgia,serif; font-size:26px; font-weight:800; color:#fff;}
+  .stat-chip-lbl{font-size:11px; color:#B9CBDD; margin-top:2px; text-transform:uppercase; letter-spacing:.4px;}
+
+  .hero-road{position:relative; z-index:1; height:30px; margin-top:30px; overflow:hidden;}
+  .road-line{position:absolute; left:0; right:0; top:50%; border-top:3px dashed rgba(255,255,255,0.22);}
+  .road-car{position:absolute; top:50%; left:-40px; font-size:22px; transform:translateY(-62%); animation:drive 9s linear infinite;}
+  @keyframes drive{ from{left:-40px;} to{left:100%;} }
+
+  .scroll-cue{
+    display:block; position:relative; z-index:1; text-align:center; text-decoration:none;
+    color:rgba(255,255,255,0.55); font-size:20px; padding:6px 0 14px; animation:bounce 2.2s ease-in-out infinite;
+  }
+  @keyframes bounce{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);} }
+
+  /* ---------- Tabs (floating pill switcher) ---------- */
+  .tabs-bar{
+    max-width:420px; margin:-26px auto 22px; position:relative; z-index:3;
+    background:var(--white); border-radius:50px; padding:5px; display:flex;
+    box-shadow:0 14px 34px rgba(15,25,45,.16);
+  }
+  .tab-slider{
+    position:absolute; top:5px; bottom:5px; left:5px; width:calc(50% - 5px);
+    background:var(--navy); border-radius:50px; z-index:0;
+    transition:transform .32s cubic-bezier(.4,0,.2,1), width .32s cubic-bezier(.4,0,.2,1);
+  }
+  .tab-btn{
+    flex:1; position:relative; z-index:1; text-align:center; padding:12px 10px;
+    border-radius:50px; font-weight:700; font-size:14.5px; color:var(--muted);
+    cursor:pointer; user-select:none; transition:color .2s ease;
+  }
+  .tab-btn.active{color:#fff;}
+  .tab-btn .tab-emoji{margin-right:7px;}
+
+  main{max-width:1000px; margin:0 auto; padding:0 24px 80px;}
+  .panel{
+    background:var(--white); border:1px solid var(--border); border-radius:18px;
+    padding:32px; box-shadow:0 10px 34px rgba(20,30,50,0.06);
+  }
+  .view{display:none;}
+  .view.active{display:block;}
+  .intro-text{color:var(--muted); font-size:15.5px; margin-bottom:22px;}
+
+  /* ---------- Scroll-reveal (progressive enhancement) ---------- */
+  html.js .reveal-target{opacity:0; transform:translateY(18px); transition:opacity .55s ease, transform .55s ease;}
+  html.js .reveal-target.in-view{opacity:1; transform:translateY(0);}
+
+  .download-card{
+    display:flex; align-items:center; gap:16px; background:var(--steel-light);
+    border-radius:14px; padding:18px 20px; margin-bottom:28px;
+    transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .download-card:hover{box-shadow:0 10px 24px rgba(78,115,150,.18); transform:translateY(-2px);}
+  .download-card .emoji{font-size:32px; transition:transform .3s ease;}
+  .download-card:hover .emoji{transform:rotate(-8deg) scale(1.12);}
+  .download-card .txt{flex:1;}
+  .download-card .txt strong{display:block; font-size:16px; color:var(--navy);}
+  .download-card .txt span{font-size:13.5px; color:var(--muted);}
+  .section-label{
+    text-transform:uppercase; letter-spacing:2px; font-size:12.5px; font-weight:700;
+    color:var(--steel); margin:34px 0 12px;
+  }
+  .section-label:first-of-type{margin-top:6px;}
+  .acc-item{
+    border:1px solid var(--border); border-radius:12px; margin-bottom:10px; overflow:hidden;
+    background:var(--white); transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .acc-item:hover{box-shadow:0 8px 22px rgba(20,30,50,.08); transform:translateY(-1px);}
+  .acc-header{
+    display:flex; align-items:center; gap:12px; padding:16px 18px; cursor:pointer;
+    user-select:none; background:var(--white); transition:background .15s ease;
+  }
+  .acc-header:hover{background:var(--bg);}
+  .acc-header .emoji{font-size:22px; width:34px; text-align:center;}
+  .acc-header .htext{flex:1; font-weight:700; font-size:15.5px; color:var(--navy);}
+  .acc-header .chev{transition:transform .3s cubic-bezier(.34,1.56,.64,1); color:var(--steel); font-size:14px;}
+  .acc-item.open .chev{transform:rotate(180deg);}
+  .acc-body{max-height:0; overflow:hidden; transition:max-height .3s ease;}
+  .acc-body-inner{padding:2px 20px 22px 66px; font-size:15px; color:var(--text);}
+  .acc-body-inner p{margin:0 0 12px;}
+  .acc-body-inner ul{margin:0 0 12px; padding-left:20px;}
+  .acc-body-inner li{margin-bottom:6px;}
+  .cols2{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:14px 0;}
+  @media (max-width:640px){.cols2{grid-template-columns:1fr;}}
+  .mini-card{border-radius:10px; padding:14px 16px;}
+  .mini-card.good{background:var(--green-light);}
+  .mini-card.bad{background:var(--red-light);}
+  .mini-card h4{font-size:14px; margin-bottom:8px;}
+  .mini-card.good h4{color:var(--green);}
+  .mini-card.bad h4{color:var(--red);}
+  .mini-card ul{margin:0; padding-left:18px; font-size:14px;}
+  .callout{
+    display:flex; gap:12px; align-items:flex-start; background:var(--accent-light);
+    border-radius:10px; padding:14px 16px; margin:14px 0; font-size:14.5px;
+  }
+  .callout.steel{background:var(--steel-light);}
+  .callout .em{font-size:18px;}
+  .stat-row{display:flex; gap:14px; flex-wrap:wrap; margin:16px 0;}
+  .stat-box{
+    flex:1; min-width:140px; background:var(--bg); border-radius:12px; text-align:center;
+    padding:16px 10px; border:1px solid var(--border); transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .stat-box:hover{transform:translateY(-3px); box-shadow:0 10px 20px rgba(20,30,50,.08);}
+  .stat-box .num{font-size:28px; font-weight:800; color:var(--accent); font-family:Georgia,serif;}
+  .stat-box .lbl{font-size:12.5px; color:var(--muted); margin-top:4px;}
+  table.tbl{width:100%; border-collapse:collapse; margin:14px 0; font-size:14px;}
+  table.tbl th, table.tbl td{border:1px solid var(--border); padding:9px 12px; text-align:left;}
+  table.tbl th{background:var(--navy); color:#fff; font-size:13px;}
+  table.tbl tr:nth-child(even) td{background:var(--bg);}
+  .steps{counter-reset:step; margin:14px 0;}
+  .step{display:flex; gap:12px; margin-bottom:10px; align-items:flex-start;}
+  .step .n{
+    counter-increment:step; content:counter(step);
+    flex:0 0 26px; height:26px; border-radius:50%; background:var(--steel); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700;
+  }
+  .step .n::before{content:counter(step);}
+  .contacts-card{
+    background:var(--navy); color:#fff; border-radius:14px; padding:22px 24px; margin:8px 0 30px;
+    position:relative; overflow:hidden;
+  }
+  .contacts-card::after{
+    content:""; position:absolute; width:180px; height:180px; border-radius:50%;
+    background:rgba(228,87,46,0.12); right:-60px; top:-70px;
+  }
+  .contacts-card h3{color:#fff; font-size:17px; margin-bottom:14px; position:relative;}
+  .contact-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; position:relative;}
+  @media (max-width:640px){.contact-grid{grid-template-columns:1fr;}}
+  .contact-row{display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.1); font-size:14px;}
+  .contact-row .who{color:#B9CBDD;}
+  .contact-row .num{font-weight:700; color:#fff;}
+  /* Test section */
+  .quiz-progress{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;
+    font-size:14px; color:var(--muted);
+  }
+  .qcard{border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:14px; background:var(--white); transition:box-shadow .2s ease;}
+  .qcard:hover{box-shadow:0 8px 20px rgba(20,30,50,.06);}
+  .qcard .qnum{font-size:12.5px; font-weight:700; color:var(--steel); text-transform:uppercase; letter-spacing:1px;}
+  .qcard .qtext{font-weight:700; font-size:15.5px; margin:6px 0 12px; color:var(--navy);}
+  .opt{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:8px; margin-bottom:6px; cursor:pointer; border:1px solid transparent; transition:background .15s ease;}
+  .opt:hover{background:var(--bg);}
+  .opt input{accent-color:var(--steel); width:16px; height:16px; flex:0 0 auto;}
+  .opt span{font-size:14.5px;}
+  .qcard.correct{border-color:var(--green); background:var(--green-light);}
+  .qcard.incorrect{border-color:var(--red); background:var(--red-light);}
+  .opt.answer-correct{background:var(--green-light); border-color:var(--green); font-weight:700;}
+  .opt.answer-wrong{background:var(--red-light); border-color:var(--red);}
+  .result-box{
+    display:none; text-align:center; padding:28px 20px; border-radius:16px; margin-bottom:26px;
+    background:linear-gradient(135deg, var(--navy), var(--navy-dark));
+    color:#fff;
+  }
+  .result-box.show{display:block; animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes popIn{ from{opacity:0; transform:scale(.92);} to{opacity:1; transform:scale(1);} }
+  .result-box .score{font-size:44px; font-weight:800; font-family:Georgia,serif;}
+  .result-box .grade-badge{
+    display:inline-block; margin-top:10px; padding:8px 22px; border-radius:30px;
+    background:var(--accent); font-weight:700; font-size:16px;
+  }
+  .result-box .pct{color:#CADCEE; margin-top:6px; font-size:14.5px;}
+  .quiz-actions{display:flex; gap:12px; margin:20px 0 6px; flex-wrap:wrap;}
+  .btn-navy{background:var(--navy); color:#fff;}
+  .btn-outline{background:#fff; color:var(--navy); border:1.5px solid var(--navy);}
+  footer{text-align:center; padding:30px; color:var(--muted); font-size:13px;}
+  @media print{ .hero,.tabs-bar,#scrollProgress,footer,.quiz-actions,.download-card,#view-test{display:none !important;} }
+</style>
+</head>
+<body>
+
+<div id="scrollProgress"></div>
+
+<div class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="eyebrow">Interní školení · Tým Aleš</div>
+    <h1 class="hero-title">🚗 Služební auta</h1>
+    <p class="lead">Poznámky ke směrnici Služební vozidla, servisním podmínkám a postupům při nehodách — a test, kterým si znalosti ověříte.</p>
+    <div class="hero-actions">
+      <a class="btn btn-accent" href="Tahak_sluzebni_auto.pdf" download><span>📄</span> Stáhnout PDF tahák do auta</a>
+      <a class="btn btn-ghost" href="#" onclick="showView('test'); return false;"><span>📝</span> Rovnou na test</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-chip"><div class="stat-chip-num" data-target="16">0</div><div class="stat-chip-lbl">kapitol směrnice</div></div>
+      <div class="stat-chip"><div class="stat-chip-num" data-target="30">0</div><div class="stat-chip-lbl">otázek v testu</div></div>
+      <div class="stat-chip"><div class="stat-chip-num" data-target="1">0</div><div class="stat-chip-lbl">tahák do auta</div></div>
+    </div>
+  </div>
+  <div class="hero-road">
+    <div class="road-line"></div>
+    <div class="road-car">🚗</div>
+  </div>
+  <a class="scroll-cue" href="#mainAnchor" aria-label="Posunout na obsah">⌄</a>
+</div>
+
+<div class="tabs-bar" id="tabsBar">
+  <div class="tab-slider" id="tabSlider"></div>
+  <div class="tab-btn active" id="tabBtnNotes" onclick="showView('notes')"><span class="tab-emoji">📘</span>Poznámky</div>
+  <div class="tab-btn" id="tabBtnTest" onclick="showView('test')"><span class="tab-emoji">📝</span>Test</div>
+</div>
+
+<main id="mainAnchor">
+  <div class="panel">
+
+    <!-- ================= NOTES VIEW ================= -->
+    <div class="view active" id="view-notes">
+      <p class="intro-text">Tyto poznámky shrnují interní směrnici <strong>Služební vozidla</strong> a navazující servisní podmínky. Klikněte na téma a rozbalte si podrobnosti. Nejdůležitější věci pro jízdu si stáhněte jako PDF tahák výše — hodí se vytištěný v přihrádce auta.</p>
+
+      <div class="download-card">
+        <div class="emoji">📎</div>
+        <div class="txt"><strong>PDF tahák do auta</strong><span>Chování k vozidlu, postupy při nehodě/poruše a důležitá telefonní čísla na jednu stránku.</span></div>
+        <a class="btn btn-outline" href="Tahak_sluzebni_auto.pdf" download>Stáhnout</a>
+      </div>
+
+      <div class="contacts-card">
+        <h3>☎️ Důležité kontakty</h3>
+        <div class="contact-grid">
+          <div class="contact-row"><span class="who">Silniční asistence VWFS (24/7, ČR i Evropa)</span><span class="num">605 201 820</span></div>
+          <div class="contact-row"><span class="who">Asistence – linka pomoci řidičům</span><span class="num">1224</span></div>
+          <div class="contact-row"><span class="who">Fleet – Lukáš Odvody</span><span class="num">705 545 141</span></div>
+          <div class="contact-row"><span class="who">Fleet – firemní vozy (obecně)</span><span class="num">224 992 300</span></div>
+          <div class="contact-row"><span class="who">Škody / pojistné události VWFS</span><span class="num">224 992 296</span></div>
+          <div class="contact-row"><span class="who">Tísňová linka</span><span class="num">112</span></div>
+          <div class="contact-row"><span class="who">Hasiči / Záchranka / Policie</span><span class="num">150 / 155 / 158</span></div>
+          <div class="contact-row"><span class="who">E-mail škody</span><span class="num">skody@vwfs.cz</span></div>
+        </div>
+      </div>
+
+      <div class="section-label">Směrnice služební vozidla</div>
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🔨</span><span class="htext">1. Účel a platnost směrnice</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Směrnice <strong>Služební vozidla</strong> existuje proto, aby bylo jasné, za jakých podmínek se auta přidělují, používají a vrací zpět firmě. Není to jen technický dokument pro Fleet — jde o závazná pravidla pro každého, kdo služební vozidlo používá.</p>
+          <p>Upravuje tři hlavní oblasti:</p>
+          <ul>
+            <li>pravidla pro přidělení, běžné používání a vrácení služebního motorového vozidla (SMV),</li>
+            <li>povinnosti zaměstnance — co musí hlídat, dodržovat a pravidelně vyplňovat,</li>
+            <li>finanční a právní odpovědnost — za některé chyby, škody nebo porušení pravidel nese zaměstnanec konkrétní následky.</li>
+          </ul>
+          <p>Platí pro <strong>všechny zaměstnance</strong> společnosti, vázané zástupce i další spolupracující osoby, kterým je vozidlo svěřeno — netýká se jen vybrané skupiny.</p>
+          <div class="callout"><span class="em">⚠️</span><div>Nedodržení směrnice se bere jako <strong>porušení pracovních povinností</strong>. Podle závažnosti to může vést k sankcím, finančním postihům, a v krajním případě až k ukončení pracovního poměru.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">📄</span><span class="htext">2. Základní pojmy a zkratky</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Aby nedocházelo k výkladovým nejasnostem, směrnice pracuje s jednotnými pojmy:</p>
+          <table class="tbl">
+            <tr><th>Pojem</th><th>Význam</th></tr>
+            <tr><td>SMV</td><td>Služební motorové vozidlo</td></tr>
+            <tr><td>Fleet</td><td>Oddělení, které má na starosti správu vozového parku — evidenci, servis, komunikaci s leasingovkami, dokumentaci a Car Reporty</td></tr>
+            <tr><td>Car Report</td><td>Měsíční vyúčtování vozidla (kilometry, PHM, soukromé jízdy)</td></tr>
+            <tr><td>Kniha jízd</td><td>Zákonná evidence jízd vedená elektronicky</td></tr>
+            <tr><td>GPS režim 0</td><td>Služební jízda — monitorovaná</td></tr>
+            <tr><td>GPS režim I</td><td>Soukromá jízda — evidují se kilometry pro vyúčtování</td></tr>
+          </table>
+          <div class="callout steel"><span class="em">✍️</span><div>Zaměstnanec je s pojmy seznámen při převzetí vozidla a stvrzuje to podpisem <strong>předávacího protokolu</strong>.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🥍</span><span class="htext">3. Kategorie služebních vozidel</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Vozidla se dělí do kategorií podle <strong>pracovní pozice, organizační úrovně a odpovědnosti</strong> zaměstnance. Každá kategorie má jasně nastavená pravidla:</p>
+          <ul>
+            <li>finanční limit vozidla,</li>
+            <li>povolené značky a modely,</li>
+            <li>maximální spotřebu, emisní limit CO₂ a barvu,</li>
+            <li>omezení konfigurace (např. velikost kol).</li>
+          </ul>
+          <div class="callout"><span class="em">⚠️</span><div>Vozidlo <strong>není automatický nárok</strong>. Každou konfiguraci schvaluje jednatel nebo HR ředitel a zaměstnanec si nemůže vozidlo připlácet ani vylepšovat z vlastních prostředků.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🛝</span><span class="htext">4. Odpovědnosti a role</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Role v procesu jsou jasně rozdělené:</p>
+          <ul>
+            <li><strong>Odpovědný ředitel</strong> — rozhoduje o přidělení vozidla, schvaluje výjimky, sankce a náhrady škod.</li>
+            <li><strong>Oddělení Fleet</strong> — pořizuje a eviduje vozidla, komunikuje s leasingovými společnostmi, zajišťuje servis, STK a pneumatiky, spravuje Car Reporty a dokumentaci.</li>
+            <li><strong>Zaměstnanec — uživatel vozidla</strong> — odpovídá za technický i vizuální stav vozidla, dodržuje pravidla provozu a nese finanční odpovědnost za porušení povinností.</li>
+          </ul>
+          <p>Jednoduše: firma vozidlo poskytuje, Fleet ho spravuje, ředitel schvaluje klíčová rozhodnutí a zaměstnanec odpovídá za správné používání.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🏏</span><span class="htext">5. Požadavky na uživatele vozidla</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <ul>
+            <li>Platný řidičský průkaz</li>
+            <li>Povinné školení řidičů (ne starší 5 let)</li>
+            <li>Opakované školení min. 1× za 2 roky</li>
+            <li>Vedení elektronické knihy jízd</li>
+            <li>Pravidelné vyplňování Car Reportu</li>
+          </ul>
+          <div class="callout"><span class="em">⚠️</span><div>Bez splnění těchto podmínek <strong>nebude vozidlo předáno</strong>.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🧳</span><span class="htext">6. Používání služebního vozidla</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <div class="cols2">
+            <div class="mini-card good"><h4>✅ Povinnosti</h4><ul>
+              <li>Udržovat vozidlo čisté a reprezentativní</li>
+              <li>Sledovat technický stav</li>
+              <li>Dodržovat servisní intervaly</li>
+              <li>Správně používat GPS režimy</li>
+            </ul></div>
+            <div class="mini-card bad"><h4>🚫 Zakázáno</h4><ul>
+              <li>Kouření ve vozidle</li>
+              <li>Půjčování nepovoleným osobám</li>
+              <li>Výdělečná činnost mimo pravidla</li>
+              <li>Závodní a nebezpečná jízda</li>
+            </ul></div>
+          </div>
+          <div class="callout"><span class="em">⚠️</span><div>Porušení může být hodnoceno jako <strong>hrubé porušení pracovní kázně</strong>.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">📮</span><span class="htext">7. Soukromé používání vozidla</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Pokud zaměstnanec používá vozidlo i soukromě, soukromé kilometry hradí sám, musí je označit v <strong>GPS režimu I</strong> a vyúčtování jde přes Car Report.</p>
+          <p>Vozidlo mohou používat i rodinní příslušníci, pokud to pravidla umožňují — odpovědnost ale <strong>vždy zůstává na zaměstnanci</strong>, kterému bylo vozidlo svěřeno.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🌪️</span><span class="htext">8. Daně — vozidlo jako benefit</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Soukromé užívání služebního vozidla je <strong>zdanitelný příjem</strong> — zdaňuje se procentem z pořizovací ceny vozidla měsíčně:</p>
+          <div class="stat-row">
+            <div class="stat-box"><div class="num">1 %</div><div class="lbl">Běžné vozidlo</div></div>
+            <div class="stat-box"><div class="num">0,5 %</div><div class="lbl">Hybrid</div></div>
+            <div class="stat-box"><div class="num">0,25 %</div><div class="lbl">Elektromobil</div></div>
+          </div>
+          <div class="callout steel"><span class="em">ℹ️</span><div>Zdanění se uplatní i při soukromém používání jen po <strong>část měsíce</strong>.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🎄</span><span class="htext">9. Srážky ze mzdy a finanční dopady</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Ze mzdy může být zaměstnanci strženo za:</p>
+          <ul>
+            <li>soukromé kilometry,</li>
+            <li>nadlimitní spotřebu PHM,</li>
+            <li>spoluúčast při nehodě,</li>
+            <li>škody způsobené porušením pravidel,</li>
+            <li>nadměrné opotřebení vozidla.</li>
+          </ul>
+          <div class="callout"><span class="em">💰</span><div>Variabilní složka mzdy může být krácena <strong>až o 2 000 Kč za jeden případ</strong>. Směrnice neobsahuje jednotné procento srážky — vždy záleží na konkrétní situaci.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">👜</span><span class="htext">10. Servis, údržba a pneumatiky (souhrn)</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <ul>
+            <li>Servis pouze ve schválených servisech</li>
+            <li>Zaměstnanec sleduje termíny STK</li>
+            <li>Minimální nájezd letních pneumatik: <strong>30 000 km</strong></li>
+            <li>Minimální nájezd zimních pneumatik: <strong>40 000 km</strong></li>
+            <li>Předčasné opotřebení hradí zaměstnanec</li>
+          </ul>
+          <p>Detailní servisní podmínky (Basic/Full servis, pneuservis, asistence) najdete níže v tématech ze sekce <em>Servisy</em>.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🪁</span><span class="htext">11. Dopravní nehody a pojistné události</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <div class="steps">
+            <div class="step"><div class="n"></div><div>Neprodleně nahlásit každou nehodu</div></div>
+            <div class="step"><div class="n"></div><div>V určených případech přivolat Policii ČR (158)</div></div>
+            <div class="step"><div class="n"></div><div>Vyplnit Euroformulář (záznam o nehodě)</div></div>
+            <div class="step"><div class="n"></div><div>Nahlásit oddělení Fleet a přes SharePoint</div></div>
+          </div>
+          <div class="callout"><span class="em">⚠️</span><div><strong>Nenahlášení</strong> nehody nebo pojistné události znamená <strong>plnou odpovědnost zaměstnance</strong>.</div></div>
+          <p><strong>Kdy vždy volat Policii ČR:</strong></p>
+          <ul>
+            <li>škoda nad 200 000 Kč nebo zranění účastníků,</li>
+            <li>některý z účastníků je pod vlivem alkoholu,</li>
+            <li>účastníci se neshodnou, kdo je viníkem,</li>
+            <li>doklady druhého účastníka nejsou platné,</li>
+            <li>poškození dopravního zařízení nebo komunikace,</li>
+            <li>druhý účastník nespolupracuje nebo ujel z místa nehody,</li>
+            <li>poškozeno cizí vozidlo bez přítomnosti majitele,</li>
+            <li>je nutné zajistit plynulost provozu,</li>
+            <li>střet se zvěří,</li>
+            <li>poškození majetku třetí osoby.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🚘</span><span class="htext">12. Tankovací karty</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Karta je určena pouze k <strong>nákupu pohonných hmot</strong> a <strong>mytí vozidla v rámci limitu</strong>.</p>
+          <p>Zaměstnanec odpovídá za kartu i PIN — i za jejich <strong>zneužití nebo ztrátu</strong>.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🎮</span><span class="htext">13. Vrácení, výměna a prodej vozidla</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Při vrácení musí být vozidlo <strong>čisté</strong> a <strong>nesmí být poškozené nad běžné opotřebení</strong> — provádí se kontrola technického stavu.</p>
+          <p>Zaměstnanci mají <strong>přednostní právo odkupu</strong> vozidla podle stanoveného postupu Fleet.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🛬</span><span class="htext">14. Sankce a postihy</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <div class="steps">
+            <div class="step"><div class="n"></div><div>Finanční sankce</div></div>
+            <div class="step"><div class="n"></div><div>Srážky ze mzdy</div></div>
+            <div class="step"><div class="n"></div><div>Krácení bonusů</div></div>
+            <div class="step"><div class="n"></div><div>Ukončení pracovního poměru</div></div>
+          </div>
+          <p>Míra postihu vždy závisí na <strong>závažnosti porušení, vzniklé škodě, opakování</strong> a na tom, zda bylo vše včas nahlášeno.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🧴</span><span class="htext">15. Polepy vozidel a evidence dokumentů</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Povinné jsou pouze <strong>firemní polepy dle kategorie vozidla</strong> — jakékoliv jiné polepy jsou zakázané.</p>
+          <p>Dokumentace (předávací protokoly, Car Reporty, evidence) se archivuje dle směrnice stanoveným způsobem.</p>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🛷</span><span class="htext">16. Carfleet</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Tato kapitola je v interní směrnici zatím bez vyplněného obsahu — detaily k systému Carfleet doplní oddělení Fleet.</p>
+        </div></div>
+      </div>
+
+      <div class="section-label">Servisy — do detailu</div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">❄️</span><span class="htext">Servis a údržba vozidla (Basic / Full)</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <div class="cols2">
+            <div class="mini-card" style="background:var(--steel-light)"><h4 style="color:var(--navy)">Základní servis (Basic)</h4><ul>
+              <li>Olej, filtry, brzdová kapalina</li>
+              <li>DSG olej a rozvodový řemen dle km</li>
+              <li>Kontroly EV/PHEV/CNG dle typu vozu</li>
+              <li>Drobný materiál při prohlídkách</li>
+            </ul></div>
+            <div class="mini-card" style="background:var(--accent-light)"><h4 style="color:var(--accent)">Neomezený servis (Full)</h4><ul>
+              <li>Navíc: brzdy, stěrače, STK</li>
+              <li>Klima servis, geometrie</li>
+              <li>Podvozek, spojka, baterie</li>
+              <li>Nezahrnuje škody po nehodě či nedbalosti</li>
+            </ul></div>
+          </div>
+          <div class="callout steel"><span class="em">🪪</span><div>V servisu se vždy prokazujte <strong>servisní kartou a ORV</strong> — bez nich může servis službu odmítnout.</div></div>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">❄️</span><span class="htext">Pneuservis a silniční asistence</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p><strong>Pneuservis:</strong></p>
+          <ul>
+            <li>LIMITED: výměna, montáž, vyvažování, uskladnění</li>
+            <li>UN-LIMITED: výměna po 30 000 km nebo pod zákonným minimem dezénu</li>
+            <li>Přezouvání: léto nad 7 °C, zima pod 7 °C</li>
+            <li>Zákonná povinnost zimních pneu 1. 11. – 31. 3., min. dezén 4 mm</li>
+          </ul>
+          <p><strong>Silniční asistence:</strong></p>
+          <ul>
+            <li>Nepojízdnost, nehoda, porucha nebo odcizení — ČR i zahraničí</li>
+            <li>Telefon: <strong>605 201 820</strong> (dle programu 24/7)</li>
+            <li>Oprava na místě, nebo odtah do partnerského servisu</li>
+            <li>Doplňkově: náhradní doprava, vozidlo na 5–10 dní, hotel na 1–3 noci</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">❄️</span><span class="htext">Pojistná událost a normy opotřebení</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <div class="steps">
+            <div class="step"><div class="n"></div><div>Nahlásit ihned na vwfs.cz/skody — ještě před přistavením do servisu</div></div>
+            <div class="step"><div class="n"></div><div>Nad 200 000 Kč, se zraněním nebo vandalismem — vždy volat Policii ČR 158</div></div>
+            <div class="step"><div class="n"></div><div>Do 200 000 Kč bez zranění — stačí online hlášení + Evropský záznam</div></div>
+          </div>
+          <div class="callout"><span class="em">🔍</span><div><strong>Normy opotřebení</strong> při vrácení: lak — nerozleštitelné poškození do 3 cm/díl; karoserie — promáčklina do 2 cm; pneumatiky — min. dezén 1,6 mm (léto) / 4 mm (zima). Vrací se pouze <strong>umyté vozidlo</strong>, aby šlo poškození řádně zkontrolovat.</div></div>
+        </div></div>
+      </div>
+
+      <div class="section-label">Co dělat při nehodě — podrobný postup</div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🪡</span><span class="htext">Co dělat v případě autonehody — krok za krokem</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p><strong>1) Dopravní nehoda</strong></p>
+          <ul>
+            <li>Zadejte pojistnou událost do SharePointu.</li>
+            <li>Přiložte: pečlivě vyplněný záznam o dopravní nehodě, kopii řidičského průkazu řidiče v době nehody, policejní protokol (pokud zasahovala policie).</li>
+            <li>Opravu objednejte ve smluvním servisu VWFS.</li>
+            <li>Je-li řidič viníkem, bude po uzavření události kontaktován kvůli spoluúčasti stržené z pojištění odpovědnosti zaměstnance.</li>
+          </ul>
+          <div class="callout steel"><span class="em">💡</span><div>Do kolonky „Poznámky" v Záznamu o dopravní nehodě <strong>vždy uveďte, kdo je viník a kdo poškozený</strong>. Formulář musí podepsat všichni účastníci. Vyfoťte místo nehody, poškození vozidel i řidičské průkazy účastníků. Lze použít i online formulář na bouracka.cz.</div></div>
+
+          <p><strong>2) Poškozené čelní okno</strong></p>
+          <ul>
+            <li>Vyfoťte poškození (přední pohled s RZ, čelní okno s okraji, detail poškození).</li>
+            <li>Zaznamenejte datum vzniku, RZ vozidla, popis a místo škody.</li>
+            <li>Přiložte kopii řidičského průkazu a zadejte událost do SharePointu.</li>
+          </ul>
+
+          <p><strong>3) Odcizení a vandalismus</strong></p>
+          <ul>
+            <li>Vždy kontaktujte Policii ČR.</li>
+            <li>Policejní protokol naskenujte a zašlete do 48 hodin na Fleet.</li>
+          </ul>
+
+          <p><strong>4) Ztráta / odcizení dokladů</strong></p>
+          <ul>
+            <li>Nahlaste na Policii ČR kvůli sepsání protokolu.</li>
+            <li>Kontaktujte oddělení Fleet, které zajistí duplikáty dokladů.</li>
+          </ul>
+
+          <p><strong>5) Obnovení provozu na silnici</strong></p>
+          <ul>
+            <li>Vozidla lze odstavit, pokud je vyznačeno jejich konečné postavení (sprej, křída, písek), nehoda je nahlášena policii a účastníci se shodli na zavinění.</li>
+            <li>Pokud policie odmítne přijet, poznamenejte si datum, čas, jméno a služební číslo osoby, se kterou jste hovořili.</li>
+            <li>Policejní protokol podepisujte, jen pokud s ním souhlasíte — jinak do něj uveďte vlastní vyjádření.</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="section-label">Ostatní</div>
+
+      <div class="acc-item">
+        <div class="acc-header" onclick="toggleAcc(this)"><span class="emoji">🌅</span><span class="htext">Benefity</span><span class="chev">▾</span></div>
+        <div class="acc-body"><div class="acc-body-inner">
+          <p>Sekce popisuje úkony nad rámec leasingové smlouvy. Obsah v Notionu zatím čeká na rozpracování ze strany HR/Fleet.</p>
+        </div></div>
+      </div>
+
+    </div>
+    <!-- ================= TEST VIEW ================= -->
+    <div class="view" id="view-test">
+      <p class="intro-text">Test má <strong>30 otázek</strong> a ověřuje znalost směrnice, servisních podmínek a postupů při nehodách. Vyberte u každé otázky jednu odpověď a na konci klikněte na <strong>Vyhodnotit test</strong> — hned uvidíte počet bodů, procenta i výslednou známku.</p>
+
+      <div class="result-box" id="resultBox">
+        <div class="score" id="resultScore">0 / 30</div>
+        <div class="pct" id="resultPct">0 %</div>
+        <div class="grade-badge" id="resultGrade">—</div>
+      </div>
+
+      <div class="quiz-progress">
+        <span id="answeredCount">Zodpovězeno: 0 / 30</span>
+        <span>Vyberte vždy jednu odpověď</span>
+      </div>
+
+      <form id="quizForm"></form>
+
+      <div class="quiz-actions">
+        <button type="button" class="btn btn-accent" onclick="gradeQuiz()">✅ Vyhodnotit test</button>
+        <button type="button" class="btn btn-outline" onclick="resetQuiz()">↺ Zkusit znovu</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>Interní materiál — Služební auta · Tým Aleš · Vytvořeno na základě interní směrnice a servisních podmínek.</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  // ---------- Tabs ----------
+  function positionSlider(){
+    var activeBtn = document.querySelector('.tab-btn.active');
+    var slider = document.getElementById('tabSlider');
+    var bar = document.getElementById('tabsBar');
+    if(!activeBtn || !slider || !bar) return;
+    var barRect = bar.getBoundingClientRect();
+    var btnRect = activeBtn.getBoundingClientRect();
+    slider.style.width = btnRect.width + 'px';
+    slider.style.transform = 'translateX(' + (btnRect.left - barRect.left) + 'px)';
+  }
+
+  function showView(name){
+    document.getElementById('view-notes').classList.toggle('active', name==='notes');
+    document.getElementById('view-test').classList.toggle('active', name==='test');
+    document.getElementById('tabBtnNotes').classList.toggle('active', name==='notes');
+    document.getElementById('tabBtnTest').classList.toggle('active', name==='test');
+    positionSlider();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ---------- Accordion ----------
+  function toggleAcc(headerEl){
+    var item = headerEl.parentElement;
+    var body = item.querySelector('.acc-body');
+    var isOpen = item.classList.contains('open');
+    if(isOpen){
+      item.classList.remove('open');
+      body.style.maxHeight = null;
+    } else {
+      item.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 40 + 'px';
+    }
+  }
+
+  // ---------- Scroll progress bar ----------
+  function updateScrollProgress(){
+    var el = document.documentElement;
+    var max = el.scrollHeight - el.clientHeight;
+    var pct = max > 0 ? (el.scrollTop / max) * 100 : 0;
+    var bar = document.getElementById('scrollProgress');
+    if(bar) bar.style.width = pct + '%';
+  }
+
+  // ---------- Scroll reveal ----------
+  function setupReveal(){
+    var targets = document.querySelectorAll('.acc-item, .section-label, .download-card, .contacts-card');
+    if(!('IntersectionObserver' in window)){
+      targets.forEach(function(t){ t.classList.add('in-view'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+    targets.forEach(function(t, i){
+      t.classList.add('reveal-target');
+      t.style.transitionDelay = (i % 6) * 45 + 'ms';
+      io.observe(t);
+    });
+  }
+
+  // ---------- Hero stat counters ----------
+  function animateCounters(){
+    var nums = document.querySelectorAll('.stat-chip-num');
+    nums.forEach(function(el){
+      var target = parseInt(el.getAttribute('data-target'), 10) || 0;
+      var duration = 900;
+      var startTime = null;
+      function step(ts){
+        if(!startTime) startTime = ts;
+        var progress = Math.min((ts - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if(progress < 1) window.requestAnimationFrame(step);
+      }
+      window.requestAnimationFrame(step);
+    });
+  }
+
+  // ---------- Quiz data ----------
+  var QUESTIONS = [
+    {q:"Co znamená zkratka SMV?", o:["Sledovací modul vozidla","Služební motorové vozidlo","Systém monitoringu vozového parku","Servisní modul vozidla"], c:1},
+    {q:"Jaký GPS režim se používá pro soukromé jízdy?", o:["Režim 0","Režim S","Režim I","Režim P"], c:2},
+    {q:"Kdo schvaluje konfiguraci a výbavu služebního vozidla?", o:["Sám zaměstnanec","Jednatel nebo HR ředitel","Servisní partner","Oddělení Fleet bez schválení"], c:1},
+    {q:"Jak často musí zaměstnanec absolvovat opakované školení řidičů?", o:["Jednou za 5 let","Jednou ročně","Minimálně jednou za 2 roky","Stačí jednou při nástupu"], c:2},
+    {q:"Co zaměstnanec potvrzuje podpisem předávacího protokolu?", o:["Souhlas se srážkou ze mzdy","Znalost základních pojmů a povinností","Prodloužení leasingové smlouvy","Objednání zimních pneumatik"], c:1},
+    {q:"Co určuje kategorii služebního vozidla?", o:["Barva očí zaměstnance","Pracovní pozici, organizační úroveň a odpovědnost","Datum nástupu do firmy","Počet najetých kilometrů za rok"], c:1},
+    {q:"Kdo v rámci směrnice schvaluje sankce a náhrady škod?", o:["Kolega z týmu","Odpovědný ředitel","Servisní partner","Zaměstnanec sám sobě"], c:1},
+    {q:"Co je při používání služebního vozidla zakázáno?", o:["Tankování na firemní kartu","Kouření ve vozidle","Vedení knihy jízd","Sledování technického stavu"], c:1},
+    {q:"Kdo hradí soukromé kilometry najeté služebním vozidlem?", o:["Firma automaticky","Zaměstnanec","Pojišťovna","Fleet oddělení"], c:1},
+    {q:"Kdo nese odpovědnost, pokud vozidlo řídí rodinný příslušník zaměstnance?", o:["Rodinný příslušník sám","Nikdo, odpovědnost zaniká","Vždy zaměstnanec, kterému bylo vozidlo svěřeno","Pojišťovna v každém případě"], c:2},
+    {q:"Kolik procent z pořizovací ceny běžného vozidla se měsíčně zdaňuje při soukromém používání?", o:["0,25 %","0,5 %","1 %","2 %"], c:2},
+    {q:"Jaká sazba zdanění platí pro elektromobil?", o:["1 %","0,5 %","0,25 %","0 %, elektromobily se nezdaňují"], c:2},
+    {q:"Kdy se uplatní zdanění soukromého používání vozidla?", o:["Jen při použití po celý měsíc","I při použití jen po část měsíce","Pouze o víkendech","Zdanění se neuplatňuje nikdy"], c:1},
+    {q:"Jaká je maximální srážka z variabilní složky mzdy za jeden případ porušení?", o:["500 Kč","1 000 Kč","2 000 Kč","5 000 Kč"], c:2},
+    {q:"Existuje ve směrnici jednotné procento srážky ze mzdy za škody?", o:["Ano, vždy 10 %","Ano, vždy 5 %","Ne, vždy záleží na konkrétní situaci","Ano, ale jen pro elektromobily"], c:2},
+    {q:"Jaký je minimální nájezd letních pneumatik podle směrnice?", o:["10 000 km","20 000 km","30 000 km","50 000 km"], c:2},
+    {q:"Jaký je minimální nájezd zimních pneumatik podle směrnice?", o:["20 000 km","30 000 km","40 000 km","60 000 km"], c:2},
+    {q:"Kdo hradí náklady na předčasné opotřebení pneumatik?", o:["Fleet oddělení","Zaměstnanec","Výrobce pneumatik","Pojišťovna"], c:1},
+    {q:"Co musí zaměstnanec udělat bezprostředně po dopravní nehodě?", o:["Počkat, až se ozve pojišťovna sama","Neprodleně nehodu nahlásit","Nechat vše vyřídit druhého účastníka","Nahlásit až při vrácení vozidla"], c:1},
+    {q:"Jaký formulář se vyplňuje při dopravní nehodě?", o:["Car Report","Euroformulář / Záznam o dopravní nehodě","Kniha jízd","Předávací protokol"], c:1},
+    {q:"Kdy je nutné k nehodě vždy volat Policii ČR?", o:["Jen pokud prší","Při škodě nad 200 000 Kč nebo zranění účastníků","Nikdy","Jen když je viníkem zaměstnanec"], c:1},
+    {q:"Jaké jsou důsledky nenahlášení nehody nebo pojistné události?", o:["Žádné, nahlášení je dobrovolné","Plnou odpovědnost nese zaměstnanec","Odpovědnost automaticky přebírá Fleet","Pokuta 500 Kč a nic víc"], c:1},
+    {q:"K čemu smí zaměstnanec použít tankovací kartu?", o:["K jakýmkoli nákupům u čerpací stanice","Pouze k nákupu PHM a mytí vozidla v limitu","K výběru hotovosti","K nákupu příslušenství do vozidla"], c:1},
+    {q:"Kdo odpovídá za zneužití nebo ztrátu tankovací karty?", o:["Fleet oddělení","Zaměstnanec, kterému byla karta svěřena","Vydávající banka","Nikdo, riziko nese firma"], c:1},
+    {q:"V jakém stavu musí být vozidlo při vrácení?", o:["Nezáleží, hlavně že jsou klíčky","Čisté a bez poškození nad běžné opotřebení","Musí mít prázdnou nádrž","Musí být přelakované"], c:1},
+    {q:"Kdo má při prodeji vraceného vozidla přednostní právo odkupu?", o:["Servisní partner","Zaměstnanec, který vozidlo užíval","Náhodný zájemce z bazaru","Nikdo, vozidla se neprodávají zaměstnancům"], c:1},
+    {q:"Jaké mohou být důsledky porušení směrnice v nejzávažnějších případech?", o:["Pouze ústní napomenutí","Ukončení pracovního poměru","Automatické zvýšení mzdy","Výměna vozidla za nové"], c:1},
+    {q:"Jsou povolené vlastní polepy nebo nálepky na služebním vozidle?", o:["Ano, bez omezení","Ne, povolené jsou pouze předepsané firemní polepy","Ano, ale jen na zadním skle","Ano, pokud jsou schválené výrobcem auta"], c:1},
+    {q:"Co navíc oproti základnímu servisu (Basic) zahrnuje neomezený servis (Full)?", o:["Pouze výměnu oleje","Např. brzdy, stěrače, STK, klimatizaci a geometrii","Výhradně pojištění skel","Nic, Basic a Full jsou totožné"], c:1},
+    {q:"Na jaké číslo voláte silniční asistenci VWFS?", o:["112","158","605 201 820","224 992 300"], c:2}
+  ];
+
+  // ---------- Build quiz DOM ----------
+  function buildQuiz(){
+    var form = document.getElementById('quizForm');
+    form.innerHTML = "";
+    QUESTIONS.forEach(function(item, idx){
+      var card = document.createElement('div');
+      card.className = 'qcard';
+      card.id = 'qcard-' + idx;
+
+      var num = document.createElement('div');
+      num.className = 'qnum';
+      num.textContent = 'Otázka ' + (idx+1) + ' / ' + QUESTIONS.length;
+      card.appendChild(num);
+
+      var qt = document.createElement('div');
+      qt.className = 'qtext';
+      qt.textContent = item.q;
+      card.appendChild(qt);
+
+      item.o.forEach(function(optText, oi){
+        var label = document.createElement('label');
+        label.className = 'opt';
+        label.id = 'opt-' + idx + '-' + oi;
+
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'q' + idx;
+        input.value = oi;
+        input.addEventListener('change', updateAnsweredCount);
+
+        var span = document.createElement('span');
+        span.textContent = optText;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        card.appendChild(label);
+      });
+
+      form.appendChild(card);
+    });
+    updateAnsweredCount();
+  }
+
+  function updateAnsweredCount(){
+    var answered = 0;
+    QUESTIONS.forEach(function(item, idx){
+      if(document.querySelector('input[name="q' + idx + '"]:checked')) answered++;
+    });
+    document.getElementById('answeredCount').textContent = 'Zodpovězeno: ' + answered + ' / ' + QUESTIONS.length;
+  }
+
+  // ---------- Grading ----------
+  function gradeQuiz(){
+    var score = 0;
+    QUESTIONS.forEach(function(item, idx){
+      var card = document.getElementById('qcard-' + idx);
+      var checked = document.querySelector('input[name="q' + idx + '"]:checked');
+      var chosen = checked ? parseInt(checked.value, 10) : -1;
+
+      item.o.forEach(function(_, oi){
+        document.getElementById('opt-' + idx + '-' + oi).classList.remove('answer-correct','answer-wrong');
+      });
+
+      document.getElementById('opt-' + idx + '-' + item.c).classList.add('answer-correct');
+
+      if(chosen === item.c){
+        score++;
+        card.classList.remove('incorrect');
+        card.classList.add('correct');
+      } else {
+        card.classList.remove('correct');
+        card.classList.add('incorrect');
+        if(chosen !== -1){
+          document.getElementById('opt-' + idx + '-' + chosen).classList.add('answer-wrong');
+        }
+      }
+    });
+
+    var total = QUESTIONS.length;
+    var pct = Math.round((score/total)*1000)/10;
+    var grade = 5, gradeLabel = 'Nedostatečně';
+    if(pct >= 90){ grade=1; gradeLabel='Výborně'; }
+    else if(pct >= 75){ grade=2; gradeLabel='Chvalitebně'; }
+    else if(pct >= 60){ grade=3; gradeLabel='Dobře'; }
+    else if(pct >= 40){ grade=4; gradeLabel='Dostatečně'; }
+    else { grade=5; gradeLabel='Nedostatečně'; }
+
+    document.getElementById('resultScore').textContent = score + ' / ' + total;
+    document.getElementById('resultPct').textContent = pct + ' % správně';
+    document.getElementById('resultGrade').textContent = grade + ' — ' + gradeLabel;
+    var box = document.getElementById('resultBox');
+    box.classList.add('show');
+    box.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function resetQuiz(){
+    buildQuiz();
+    document.getElementById('resultBox').classList.remove('show');
+    document.querySelectorAll('.qcard').forEach(function(c){ c.classList.remove('correct','incorrect'); });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ---------- Init ----------
+  buildQuiz();
+  setupReveal();
+  positionSlider();
+  window.addEventListener('resize', positionSlider);
+  window.addEventListener('scroll', updateScrollProgress, {passive:true});
+  window.addEventListener('load', function(){
+    positionSlider();
+    setTimeout(animateCounters, 250);
+  });
+</script>
+</body>
+</html>
